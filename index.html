@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💌</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Quicksand', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(-45deg, #ffdce0, #ffc1cc, #ffe4e8, #fff0f3);
+    background-size: 400% 400%;
+    animation: bgFlow 12s ease infinite;
+}
+
+@keyframes bgFlow {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+}
+
+.container {
+    text-align: center;
+    width: 90%;
+    max-width: 400px;
+}
+
+.envelope {
+    width: 280px;
+    height: 180px;
+    background: #d9534f;
+    margin: auto;
+    position: relative;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+.flap {
+    width: 0;
+    height: 0;
+    border-left: 140px solid transparent;
+    border-right: 140px solid transparent;
+    border-bottom: 90px solid #c9302c;
+    position: absolute;
+    top: 0;
+    transform-origin: top;
+    transition: 0.8s;
+}
+
+.letter {
+    width: 250px;
+    height: 190px;
+    background: #fffdf8;
+    background-image:
+        linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
+    background-size: 100% 28px;
+    position: absolute;
+    left: 15px;
+    top: 5px;
+    border-radius: 12px;
+    padding: 20px;
+    box-sizing: border-box;
+    transform: translateY(100%);
+    transition: 0.8s;
+    opacity: 0;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+}
+
+.open .flap {
+    transform: rotateX(180deg);
+}
+
+.open .letter {
+    transform: translateY(-210px);
+    opacity: 1;
+}
+
+#text {
+    font-size: 14px;
+    color: #444;
+    min-height: 80px;
+    line-height: 1.6;
+}
+
+#finalLine {
+    margin-top: 12px;
+    font-size: 15px;
+    color: #d9534f;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+/* Heartbeat animation */
+.heartbeat {
+    animation: heartbeat 1.2s infinite;
+}
+
+@keyframes heartbeat {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.1); }
+    40% { transform: scale(0.95); }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+button {
+    margin-top: 18px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    background: #d9534f;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* Floating Hearts */
+.heart {
+    position: absolute;
+    font-size: 20px;
+    animation: floatUp 4s linear forwards;
+}
+
+@keyframes floatUp {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-250px);
+    }
+}
+
+@media (max-width: 480px) {
+    .envelope {
+        width: 240px;
+        height: 160px;
+    }
+
+    .flap {
+        border-left: 120px solid transparent;
+        border-right: 120px solid transparent;
+        border-bottom: 80px solid #c9302c;
+    }
+
+    .letter {
+        width: 215px;
+        left: 12px;
+    }
+}
+</style>
+</head>
+<body>
+
+<audio id="voiceMessage">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+</audio>
+
+<div class="container">
+    <h2>For You, My Mannuu 💌</h2>
+
+    <div class="envelope" onclick="openLetter()">
+        <div class="flap"></div>
+        <div class="letter">
+            <h4>I'm Sorry, Mannuu</h4>
+            <div id="text"></div>
+            <div id="finalLine"></div>
+        </div>
+    </div>
+
+    <button onclick="playVoice()">Play Message 🔊</button>
+</div>
+
+<script>
+let opened = false;
+
+const message = "Mannuu… I don’t even know where to start. I’ve been thinking about everything, and it keeps coming back to one thing — I hurt you, and I’m really sorry. Mannuu, you mean so much to me, more than I usually show or say, and that’s what makes this even harder for me. If I could go back and change things, I would without a second thought. I just hope, Mannuu, that somewhere in your heart you can forgive me… because losing you is something I don’t want to face.";
+
+let i = 0;
+
+function typeEffect() {
+    if (i < message.length) {
+        document.getElementById("text").innerHTML += message.charAt(i);
+        i++;
+        setTimeout(typeEffect, 35);
+    } else {
+        setTimeout(showFinalLine, 800);
+    }
+}
+
+function showFinalLine() {
+    const final = document.getElementById("finalLine");
+    final.innerHTML = "I miss you… and I love you, Mannuu ❤️";
+    final.style.opacity = 1;
+    final.classList.add("heartbeat");
+}
+
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.top = window.innerHeight - 100 + "px";
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 4000);
+}
+
+function openLetter() {
+    if (!opened) {
+        document.querySelector(".envelope").classList.add("open");
+        typeEffect();
+
+        for(let j=0; j<12; j++){
+            setTimeout(createHeart, j * 250);
+        }
+
+        opened = true;
+    }
+}
+
+function playVoice() {
+    document.getElementById("voiceMessage").play();
+}
+</script>
+
+</body>
+</html>
